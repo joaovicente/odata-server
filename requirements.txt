@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 databricks-sql-connector
+pyarrow
 odata-query
 lxml
 pydantic-settings

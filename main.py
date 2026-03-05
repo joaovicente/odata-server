@@ -29,6 +29,8 @@ async def get_metadata():
         xml_content = generate_metadata_xml(schemas, settings.databricks_catalog, settings.databricks_schema)
         return Response(content=xml_content, media_type="application/xml")
     except Exception as e:
+        import traceback
+        traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/odata/{entity_set}/$count")

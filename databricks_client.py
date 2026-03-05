@@ -19,6 +19,18 @@ class Settings(BaseSettings):
     use_mock: bool = True
 
     @property
+    def cleaned_server_hostname(self) -> str:
+        return self.databricks_server_hostname.replace("https://", "").replace("http://", "").split("/")[0]
+
+    @property
+    def cleaned_http_path(self) -> str:
+        # If it's a full URL, extract the path part starting with /sql/
+        path = self.databricks_http_path
+        if "://" in path:
+            path = "/" + "/".join(path.split("/")[3:])
+        return path.rstrip("/")
+
+    @property
     def is_configured(self) -> bool:
         return bool(self.databricks_server_hostname and self.databricks_http_path and self.databricks_personal_access_token)
 
@@ -89,8 +101,8 @@ class DatabricksClient:
             return list(self.mock_schema.keys())
         
         with sql.connect(
-            server_hostname=settings.databricks_server_hostname,
-            http_path=settings.databricks_http_path,
+            server_hostname=settings.cleaned_server_hostname,
+            http_path=settings.cleaned_http_path,
             access_token=settings.databricks_personal_access_token
         ) as connection:
             with connection.cursor() as cursor:
@@ -102,8 +114,8 @@ class DatabricksClient:
             return self.mock_schema.get(table_name, [])
 
         with sql.connect(
-            server_hostname=settings.databricks_server_hostname,
-            http_path=settings.databricks_http_path,
+            server_hostname=settings.cleaned_server_hostname,
+            http_path=settings.cleaned_http_path,
             access_token=settings.databricks_personal_access_token
         ) as connection:
             with connection.cursor() as cursor:
@@ -120,8 +132,8 @@ class DatabricksClient:
             return [dict(zip(columns, row)) for row in cursor.fetchall()]
 
         with sql.connect(
-            server_hostname=settings.databricks_server_hostname,
-            http_path=settings.databricks_http_path,
+            server_hostname=settings.cleaned_server_hostname,
+            http_path=settings.cleaned_http_path,
             access_token=settings.databricks_personal_access_token
         ) as connection:
             with connection.cursor() as cursor:
