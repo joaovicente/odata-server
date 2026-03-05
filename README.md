@@ -51,10 +51,8 @@ This project provides a Python-based FastAPI server that dynamically exposes Dat
 Start the server using `uv run`:
 
 ```bash
-uv run main.py
+uv run odata-server
 ```
-> [!TIP]
-> You can also use `python -m uv run main.py`.
 
 The API will be available at `http://localhost:8000`.
 
@@ -80,13 +78,15 @@ Try OData query parameters:
 - **Ordering**: `http://localhost:8000/odata/Products?$orderby=ProductName desc`
 
 ### 5. Test it with LINQPad
-![LINQPad](linqpad.png)
+![LINQPad](resources/linqpad.png)
 https://www.linqpad.net/download.aspx
 
 ## Project Structure
 
-- `main.py`: FastAPI entry point and OData routes.
-- `databricks_client.py`: Handles connection to Databricks and Mock data.
-- `odata_engine.py`: OData metadata generation and SQL translation logic.
-- `pyproject.toml`: Project configuration and dependencies.
+- `src/odata_server/`: Principal package directory.
+  - `main.py`: FastAPI application and routes.
+  - `databricks.py`: Databricks and Mock data client.
+  - `engine.py`: OData logic (XML metadata, SQL translation).
+  - `config.py`: Configuration and environment settings.
+- `pyproject.toml`: Modern project configuration and dependencies.
 - `uv.lock`: Locked dependency versions.

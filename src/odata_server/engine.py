@@ -3,8 +3,7 @@ from typing import List, Dict, Any
 import odata_query.grammar as grammar
 from odata_query import ast
 from odata_query.sql import AstToSqlVisitor, AstToSqliteSqlVisitor
-import sqlalchemy as sa
-from databricks_client import settings
+from .config import settings
 
 class DatabricksSqlVisitor(AstToSqlVisitor):
     def visit_Identifier(self, node: ast.Identifier) -> str:
@@ -51,8 +50,6 @@ def generate_metadata_xml(tables_schema: Dict[str, List[Dict[str, str]]], catalo
     
     schema_node = etree.SubElement(data_services, f"{{{ns_edm}}}Schema", Namespace=namespace, nsmap={None: ns_edm})
     
-    # Add Vocabulary for Capabilities
-    # This helps OData clients (like Excel/PowerBI/.NET) understand what the server supports
     # Define EntityTypes first
     for table_name, columns in tables_schema.items():
         entity_type = etree.SubElement(schema_node, f"{{{ns_edm}}}EntityType", Name=table_name)
@@ -115,8 +112,6 @@ def translate_odata_to_sql(entity_set: str, params: Dict[str, str], catalog: str
         select_clause = params["$select"]
 
     if "$count" in params and params["$count"] == "true":
-        # We need to wrap the query to get the total count if requested
-        # This is a simple implementation; more complex OData servers might run two queries.
         final_sql = f"SELECT {select_clause}, COUNT(*) OVER() as __odata_count FROM {table_name} {where_clause} {orderby_clause} {limit_clause}"
     else:
         final_sql = f"SELECT {select_clause} FROM {table_name} {where_clause} {orderby_clause} {limit_clause}"

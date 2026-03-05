@@ -1,46 +1,7 @@
-import os
+import sqlite3
 from typing import List, Dict, Any
 from databricks import sql
-from pydantic_settings import BaseSettings
-from dotenv import load_dotenv
-
-load_dotenv()
-
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
-class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
-    
-    databricks_server_hostname: str = ""
-    databricks_http_path: str = ""
-    databricks_personal_access_token: str = ""
-    databricks_catalog: str = "main"
-    databricks_schema: str = "default"
-    use_mock: bool = True
-
-    @property
-    def cleaned_server_hostname(self) -> str:
-        return self.databricks_server_hostname.replace("https://", "").replace("http://", "").split("/")[0]
-
-    @property
-    def cleaned_http_path(self) -> str:
-        # If it's a full URL, extract the path part starting with /sql/
-        path = self.databricks_http_path
-        if "://" in path:
-            path = "/" + "/".join(path.split("/")[3:])
-        return path.rstrip("/")
-
-    @property
-    def is_configured(self) -> bool:
-        return bool(self.databricks_server_hostname and self.databricks_http_path and self.databricks_personal_access_token)
-
-settings = Settings()
-
-# Force Mock if not configured
-if not settings.is_configured:
-    settings.use_mock = True
-
-import sqlite3
+from .config import settings
 
 class DatabricksClient:
     def __init__(self):
@@ -126,7 +87,8 @@ class DatabricksClient:
         if settings.use_mock:
             # SQLite handles backticks mostly fine, but we might need to strip the catalog/schema prefixes
             # that were added for Databricks.
-            clean_query = query.replace(f"`{settings.databricks_catalog}`.`{settings.databricks_schema}`.", "")
+            prefix = f"`{settings.databricks_catalog}`.`{settings.databricks_schema}`."
+            clean_query = query.replace(prefix, "")
             cursor = self.conn.execute(clean_query)
             columns = [desc[0] for desc in cursor.description]
             return [dict(zip(columns, row)) for row in cursor.fetchall()]

@@ -1,8 +1,9 @@
 from fastapi import FastAPI, Request, Response, HTTPException
 from fastapi.responses import JSONResponse
 import uvicorn
-from databricks_client import db_client, settings
-from odata_engine import generate_metadata_xml, translate_odata_to_sql, format_json_response
+from .databricks import db_client
+from .config import settings
+from .engine import generate_metadata_xml, translate_odata_to_sql, format_json_response
 
 app = FastAPI(title="odata-server")
 
@@ -37,22 +38,17 @@ async def get_metadata():
 @app.get("/odata/{entity_set}/$Count")
 async def get_entity_set_count(entity_set: str, request: Request):
     try:
-        # Check if table exists
         tables = db_client.get_tables()
         if entity_set not in tables:
             raise HTTPException(status_code=404, detail=f"Entity Set '{entity_set}' not found")
             
-        # Extract query parameters (to support filtering the count)
         params = dict(request.query_params)
-        
-        # Translate OData to SQL for count
-        # We reuse the logic but modify it for a COUNT(*) query
         table_name = f"`{settings.databricks_catalog}`.`{settings.databricks_schema}`.`{entity_set}`"
         
         where_clause = ""
         if "$filter" in params:
             from odata_query import grammar as odata_grammar
-            from odata_engine import DatabricksSqlVisitor
+            from .engine import DatabricksSqlVisitor
             from odata_query.sql import AstToSqliteSqlVisitor
             
             lexer = odata_grammar.ODataLexer()
@@ -79,21 +75,14 @@ async def get_entity_set_count(entity_set: str, request: Request):
 @app.get("/odata/{entity_set}")
 async def get_entity_set(entity_set: str, request: Request):
     try:
-        # Check if table exists
         tables = db_client.get_tables()
         if entity_set not in tables:
             raise HTTPException(status_code=404, detail=f"Entity Set '{entity_set}' not found")
             
-        # Extract query parameters
         params = dict(request.query_params)
-        
-        # Translate OData to SQL
         sql_query = translate_odata_to_sql(entity_set, params, settings.databricks_catalog, settings.databricks_schema)
-        
-        # Execute Query
         data = db_client.execute_query(sql_query)
         
-        # Format response
         base_url = str(request.base_url).rstrip("/")
         odata_response = format_json_response(data, entity_set, base_url, params)
         
@@ -103,5 +92,9 @@ async def get_entity_set(entity_set: str, request: Request):
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
+def start():
+    """Entry point for the application."""
+    uvicorn.run("odata_server.main:app", host="0.0.0.0", port=8000, reload=True)
+
 if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    start()
