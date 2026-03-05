@@ -85,6 +85,9 @@ Try OData query parameters:
 - **Paging**: `http://localhost:8000/odata/Products?$top=1&$skip=1`
 - **Ordering**: `http://localhost:8000/odata/Products?$orderby=ProductName desc`
 
+### 5. Test it with LINQPad
+![LINQPad](linqpad.png)
+
 ## Project Structure
 
 - `main.py`: FastAPI entry point and OData routes.
