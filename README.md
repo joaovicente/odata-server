@@ -17,21 +17,13 @@ This project provides a Python-based FastAPI server that dynamically exposes Dat
 ## Installation
 
 1. Clone the repository and navigate to the project directory.
-2. Create and activate a virtual environment:
-   ```bash
-   # Windows
-   python -m venv venv
-   .\venv\Scripts\activate
-
-   # macOS/Linux
-   python3 -m venv venv
-   source venv/bin/activate
-   ```
-3. Install the required dependencies:
+2. Install the required dependencies and create a virtual environment:
 
    ```bash
-   python -m pip install -r requirements.txt
+   uv sync
    ```
+   > [!TIP]
+   > If the `uv` command is not recognized, you can use `python -m uv` instead.
 
 ## Configuration
 
@@ -56,11 +48,13 @@ This project provides a Python-based FastAPI server that dynamically exposes Dat
 
 ## Running the Server
 
-Start the server using Uvicorn:
+Start the server using `uv run`:
 
 ```bash
-python main.py
+uv run main.py
 ```
+> [!TIP]
+> You can also use `python -m uv run main.py`.
 
 The API will be available at `http://localhost:8000`.
 
@@ -94,4 +88,5 @@ https://www.linqpad.net/download.aspx
 - `main.py`: FastAPI entry point and OData routes.
 - `databricks_client.py`: Handles connection to Databricks and Mock data.
 - `odata_engine.py`: OData metadata generation and SQL translation logic.
-- `requirements.txt`: Project dependencies.
+- `pyproject.toml`: Project configuration and dependencies.
+- `uv.lock`: Locked dependency versions.
