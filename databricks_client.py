@@ -42,6 +42,10 @@ class DatabricksClient:
             "Categories": [
                 {"CategoryID": 1, "CategoryName": "Beverages", "Description": "Soft drinks, coffees, teas, beers, and ales"},
                 {"CategoryID": 2, "CategoryName": "Condiments", "Description": "Sweet and savory sauces, relishes, spreads, and seasonings"},
+            ],
+            "Suppliers": [
+                {"SupplierID": 1, "CompanyName": "Exotic Liquids", "ContactName": "Charlotte Cooper", "City": "London"},
+                {"SupplierID": 2, "CompanyName": "New Orleans Cajun Delights", "ContactName": "Shelley Burke", "City": "New Orleans"},
             ]
         }
         self.mock_schema = {
@@ -55,6 +59,12 @@ class DatabricksClient:
                 {"column_name": "CategoryID", "data_type": "int"},
                 {"column_name": "CategoryName", "data_type": "string"},
                 {"column_name": "Description", "data_type": "string"},
+            ],
+            "Suppliers": [
+                {"column_name": "SupplierID", "data_type": "int"},
+                {"column_name": "CompanyName", "data_type": "string"},
+                {"column_name": "ContactName", "data_type": "string"},
+                {"column_name": "City", "data_type": "string"},
             ]
         }
         
