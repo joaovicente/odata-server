@@ -87,6 +87,7 @@ Try OData query parameters:
 
 ### 5. Test it with LINQPad
 ![LINQPad](linqpad.png)
+https://www.linqpad.net/download.aspx
 
 ## Project Structure
 
