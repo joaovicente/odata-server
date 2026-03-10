@@ -34,7 +34,6 @@ async def get_metadata():
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=str(e))
 
-@app.get("/odata/{entity_set}/$count")
 @app.get("/odata/{entity_set}/$Count")
 async def get_entity_set_count(entity_set: str, request: Request):
     try:
